@@ -19,7 +19,7 @@
   html, body { margin: 0; background: #EDF3FA; }
   body { font-family: 'Lato', system-ui, sans-serif; color: #16191D; -webkit-tap-highlight-color: transparent; }
   button { font-family: inherit; color: inherit; }
-  .app { max-width: 480px; min-height: 100vh; min-height: 100dvh; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); margin: 0 auto; display: flex; flex-direction: column; overflow: hidden; }
+  .app { width: 100%; min-height: 100vh; min-height: 100dvh; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); margin: 0 auto; display: flex; flex-direction: column; overflow: hidden; }
 
   .header { display: flex; align-items: center; gap: 14px; padding: 28px 16px 12px 8px; }
   .back { width: 44px; height: 44px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
@@ -149,7 +149,7 @@ var GAP = 22;
 
 // La tarjeta activa ocupa ~79% del ancho y queda centrada, con las vecinas asomando a los lados.
 function viewWidth() { return viewport.getBoundingClientRect().width || window.innerWidth; }
-function cardWidth() { return Math.round(Math.min(360, viewWidth() * 0.79)); }
+function cardWidth() { return Math.round(viewWidth() * 0.79); }
 function baseX() { var w = cardWidth(); return (viewWidth() - w) / 2 - state.idx * (w + GAP); }
 
 function renderCards() {

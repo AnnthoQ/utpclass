@@ -1,6 +1,6 @@
 // Guarda la app en el teléfono para que abra rápido y funcione sin internet.
 // Sube el número de versión cada vez que cambies archivos, para que se actualice.
-var CACHE = 'mis-notas-v2';
+var CACHE = 'mis-notas-v3';
 var FILES = [
   './',
   './index.html',
