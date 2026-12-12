@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EDF3FA">
+<title>Cursos · Progreso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #EDF3FA; }
+  body { font-family: 'Lato', system-ui, sans-serif; color: #16191D; -webkit-tap-highlight-color: transparent; }
+  button { font-family: inherit; color: inherit; }
+  .app { max-width: 480px; min-height: 100vh; margin: 0 auto; display: flex; flex-direction: column; overflow: hidden; }
+
+  .header { display: flex; align-items: center; gap: 14px; padding: 28px 16px 12px 8px; }
+  .back { width: 44px; height: 44px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+  .header h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.2px; }
+
+  .viewport { overflow: hidden; padding: 4px 0 18px 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .track { display: flex; align-items: center; gap: 22px; height: 80px; transition: transform 0.3s ease; }
+  .track.dragging { transition: none; }
+  .card { flex: 0 0 var(--card-w, 308px); height: 66px; background: #FFFFFF; border: 0; border-radius: 6px; padding: 12px 10px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; cursor: pointer; transition: height 0.3s ease; }
+  .card.active { height: 80px; }
+  .card-name { font-size: 15px; font-weight: 900; letter-spacing: -0.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+  .card-row { display: flex; align-items: center; justify-content: space-between; width: 100%; padding-left: 4px; }
+  .card-status { font-size: 14px; font-weight: 900; }
+
+  .tabs { display: flex; border-bottom: 1px solid #CFDCE6; }
+  .tab { flex: 1; height: 44px; border: 0; background: transparent; font-size: 14px; font-weight: 400; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tab.active { font-weight: 700; border-bottom-color: #E5485D; }
+
+  section { padding: 4px 15px 24px 15px; display: flex; flex-direction: column; }
+  h2 { margin: 12px 0; font-size: 13px; font-weight: 900; letter-spacing: 0.2px; }
+  .pp { background: #FFFFFF; border-radius: 4px; box-shadow: 0 1px 4px rgba(22,25,29,0.12); height: 52px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; }
+  .pp-label { font-size: 11px; }
+  .pp-label b, .pp-state { color: #A87400; font-weight: 900; }
+  .pp-state { font-size: 11px; margin-top: 2px; }
+  .pp-value { display: flex; align-items: center; gap: 4px; font-size: 26px; font-weight: 900; }
+
+  .list { margin-top: 24px; padding: 0 7px 0 1px; display: flex; flex-direction: column; }
+  .list-head { display: flex; justify-content: space-between; padding: 0 0 4px 15px; font-size: 11px; font-weight: 900; }
+  .row { display: flex; align-items: center; height: 34px; font-size: 12.5px; }
+  .dot { width: 5px; height: 5px; border-radius: 50%; background: #2B2F35; margin-right: 6px; flex: none; }
+  .row-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-name b { font-weight: 900; }
+  .weight { width: 34px; padding: 1px 0; border: 1px solid #2B2F35; border-radius: 4px; font-size: 10px; text-align: center; color: #2B2F35; }
+  .grade { width: 44px; text-align: right; font-size: 16px; font-weight: 900; }
+
+  .calc { margin-top: 26px; height: 46px; border: 0; border-radius: 3px; background: #E5485D; color: #FFFFFF; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .calc:disabled { background: #D3E3EE; color: #8A9DAD; cursor: default; }
+  .hint { margin: 10px 0 0 0; font-size: 12.5px; color: #3D4A5C; text-align: center; }
+
+  .info { background: #FFFFFF; border-radius: 4px; box-shadow: 0 1px 4px rgba(22,25,29,0.12); padding: 4px 14px; font-size: 13px; }
+  .info div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #E3EAF0; }
+  .info div:last-child { border-bottom: 0; }
+  .info span { color: #56657A; }
+  .info b { text-align: right; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <button class="back" aria-label="Volver">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E5485D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4"/><path d="M11 5l-7 7 7 7"/></svg>
+    </button>
+    <h1>Cursos</h1>
+  </header>
+
+  <div class="viewport" id="viewport"><div class="track" id="track"></div></div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" role="tab" data-tab="progreso">Progreso</button>
+    <button class="tab" role="tab" data-tab="info">Información</button>
+  </div>
+
+  <main id="content"></main>
+</div>
+
+<script>
+var COURSES = [
+  { name: 'Ciudadanía y Reflexión Ética', code: '16918', mod: 'Virtual 24/7', doc: 'Oscar Eliseo Chavez Chavez', evals: [
+    ['TA1', 'Tarea Academica 1', 20, 20], ['TA2', 'Tarea Academica 2', 20, 20], ['PC', 'Practica Calificada', 30, 20], ['EXFN', 'Examen Final', 30, 20] ] },
+  { name: 'Comprensión y Redacción de Textos II', code: '15010', mod: 'Virtual 24/7', doc: 'Jose Luis Villanueva Victorio', evals: [
+    ['TA1', 'Tarea Academica 1', 10, 20], ['PC1', 'Practica Calificada 1', 20, 20], ['TA2', 'Tarea Academica 2', 20, 20], ['PC2', 'Practica Calificada 2', 20, 20], ['EXFN', 'Examen Final', 30, 20] ] },
+  { name: 'Sistemas Contables', code: '22312', mod: 'Presencial', doc: 'Angela Giovana Velazco Galindo', evals: [
+    ['PC', 'Practica Calificada', 20, 11], ['TA1', 'Tarea Academica 1', 20, 13], ['TA2', 'Tarea Academica 2', 25, 12], ['IF', 'Informe Final', 35, 12] ] },
+  { name: 'Gestión de Proyectos', code: '15895', mod: 'Virtual 24/7', doc: 'Mervis Antonio Garcia Bustillos', evals: [
+    ['TA', 'Tarea Academica', 20, 18], ['APF1', 'Avance De Proyecto Final 1', 20, 20], ['APF2', 'Avance De Proyecto Final 2', 20, 18], ['PA', 'Participacion En Clase', 10, 20], ['PROY', 'Proyecto Final', 30, 20] ] },
+  { name: 'Investigación Académica', code: '15245', mod: 'Virtual 24/7', doc: 'July Diana Poma Ccencho', evals: [
+    ['AIF1', 'Avance De Informe 1', 20, 19], ['AIF2', 'Avance De Informe 2', 20, 20], ['AIF3', 'Avance De Informe 3', 20, 19], ['IF', 'Informe Final', 40, 10] ] },
+  { name: 'Cálculo', code: '23802', mod: 'Presencial', doc: 'Cecilia Susana Ricalde Illanes y 1 docente más',
+    rules: [['PC1', 'EXPA'], ['PC2', 'EXFN']], evals: [
+    ['TA', 'Tarea Academica', 10, 12], ['PC1', 'Practica Calificada 1', 15, 12], ['EXPA', 'Examen Parcial', 25, 11], ['PC2', 'Practica Calificada 2', 15, 13], ['PA', 'Participacion En Clase', 10, 13], ['EXFN', 'Examen Final', 25, 12] ] },
+  { name: 'Negociación y Narrativa', code: '25181', mod: 'Presencial', doc: 'Alfredo Cesar Canavire Valdivia', evals: [
+    ['TA1', 'Tarea Academica 1', 30, 12], ['TA2', 'Tarea Academica 2', 30, 16], ['EXFN', 'Examen Final', 40, 18] ] }
+].map(function (c) {
+  return Object.assign({}, c, { evals: c.evals.map(function (e) { return { code: e[0], name: e[1], p: e[2], n: e[3] }; }) });
+});
+
+var FACES = {
+  happy: '<svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><circle cx="13" cy="13" r="11.5" stroke="#0E7A3A" stroke-width="2.2"/><path d="M8.5 11.5h2.6M14.9 11.5h2.6" stroke="#16191D" stroke-width="1.6" stroke-linecap="round"/><path d="M8.6 14.2h8.8c-.5 2.6-2.3 4-4.4 4s-3.9-1.4-4.4-4z" fill="#16191D"/></svg>',
+  sad: '<svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><circle cx="13" cy="13" r="11.5" stroke="#C62839" stroke-width="2.2"/><circle cx="9.5" cy="11" r="1.2" fill="#16191D"/><circle cx="16.5" cy="11" r="1.2" fill="#16191D"/><path d="M9 18c1-1.5 2.4-2.2 4-2.2s3 .7 4 2.2" stroke="#16191D" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  neutral: '<svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><circle cx="13" cy="13" r="11.5" stroke="#9FB0C2" stroke-width="2.2"/><circle cx="9.5" cy="11" r="1.2" fill="#6B7C93"/><circle cx="16.5" cy="11" r="1.2" fill="#6B7C93"/><path d="M9 16.5h8" stroke="#6B7C93" stroke-width="1.6" stroke-linecap="round"/></svg>'
+};
+var RING = '<svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="#F5B82E" stroke-width="4"/></svg>';
+
+function num(v) { var n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
+
+// Promedio ponderado con las reglas de reemplazo del sílabo (p. ej. EXPA reemplaza a PC1 si es mayor).
+function summary(c) {
+  var acc = 0, filledW = 0, totalW = 0, eff = {};
+  (c.rules || []).forEach(function (r) {
+    var t = c.evals.find(function (e) { return e.code === r[0]; });
+    var s = c.evals.find(function (e) { return e.code === r[1]; });
+    if (!t || !s) return;
+    var tn = num(t.n), sn = num(s.n);
+    if (sn !== null && (tn === null || tn < sn)) eff[r[0]] = sn;
+  });
+  c.evals.forEach(function (e) {
+    var p = num(e.p) || 0, n = (e.code in eff) ? eff[e.code] : num(e.n);
+    totalW += p;
+    if (n !== null) { acc += p * n / 100; filledW += p; }
+  });
+  var any = filledW > 0;
+  var complete = c.evals.length > 0 && filledW === totalW && totalW === 100;
+  var status = 'Sin notas', color = '#6B7C93', face = 'neutral';
+  if (complete) {
+    if (Math.round(acc) >= 12) { status = 'Aprobado'; color = '#0E7A3A'; face = 'happy'; }
+    else { status = 'Desaprobado'; color = '#C62839'; face = 'sad'; }
+  } else if (any) { status = 'En curso'; color = '#A87400'; }
+  return { acc: acc, any: any, complete: complete, filledW: filledW, totalW: totalW, status: status, color: color, face: face };
+}
+
+var state = { idx: 1, tab: 'progreso' };
+var viewport = document.getElementById('viewport');
+var track = document.getElementById('track');
+var content = document.getElementById('content');
+var GAP = 22, LEFT = 41;
+
+function cardWidth() { return Math.min(308, viewport.clientWidth - 82); }
+function baseX() { return LEFT - state.idx * (cardWidth() + GAP); }
+
+function renderCards() {
+  track.style.setProperty('--card-w', cardWidth() + 'px');
+  track.innerHTML = COURSES.map(function (c, i) {
+    var s = summary(c);
+    return '<button class="card' + (i === state.idx ? ' active' : '') + '" data-i="' + i + '" aria-label="' + esc(c.name) + '">' +
+      '<span class="card-name">' + esc(c.name) + '</span>' +
+      '<span class="card-row"><span class="card-status" style="color:' + s.color + '">' + s.status + '</span>' + FACES[s.face] + '</span>' +
+      '</button>';
+  }).join('');
+  track.style.transform = 'translateX(' + baseX() + 'px)';
+}
+
+function renderContent() {
+  var c = COURSES[state.idx], s = summary(c);
+  document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('active', t.dataset.tab === state.tab); });
+  if (state.tab === 'info') {
+    content.innerHTML = '<section><h2 style="margin-top:16px">INFORMACIÓN DEL CURSO</h2><div class="info">' +
+      '<div><span>Código</span><b>' + esc(c.code) + '</b></div>' +
+      '<div><span>Modalidad</span><b>' + esc(c.mod) + '</b></div>' +
+      '<div><span>Docente</span><b>' + esc(c.doc) + '</b></div>' +
+      '<div><span>Período</span><b>2026 - Ciclo 2 Agosto PREG (001)</b></div></div></section>';
+    return;
+  }
+  var remaining = 100 - s.filledW, hint = '';
+  if (c.evals.length && !s.complete && remaining > 0 && s.totalW === 100) {
+    var need = (11.5 - s.acc) / (remaining / 100);
+    hint = need <= 0 ? 'Ya tienes asegurado el curso.' : need > 20 ? 'Con lo que falta ya no alcanza para aprobar.' : 'Necesitas un promedio de ' + need.toFixed(1) + ' en el ' + remaining + '% restante para aprobar.';
+  }
+  var rows = c.evals.map(function (e) {
+    var n = num(e.n);
+    return '<div class="row"><span class="dot"></span><span class="row-name"><b>' + esc(e.code) + '</b> ' + esc(e.name) + '</span>' +
+      '<span class="weight">' + (num(e.p) || 0) + '%</span><span class="grade">' + (n === null ? '—' : n) + '</span></div>';
+  }).join('');
+  content.innerHTML = '<section><h2>NOTAS</h2>' +
+    '<div class="pp"><div><div class="pp-label"><b>PP</b> Promedio Ponderado</div><div class="pp-state">EN PROCESO</div></div>' +
+    '<div class="pp-value">' + (s.any ? Math.round(s.acc) : '—') + RING + '</div></div>' +
+    '<div class="list"><div class="list-head"><span>EVALUACIÓN</span><span>NOTA</span></div>' + rows + '</div>' +
+    '<button class="calc"' + (hint ? '' : ' disabled') + '>Calcula tus próximas notas</button>' +
+    (hint ? '<p class="hint">' + hint + '</p>' : '') + '</section>';
+}
+
+function go(i) {
+  state.idx = Math.max(0, Math.min(COURSES.length - 1, i));
+  renderCards();
+  renderContent();
+}
+
+// Deslizar con el dedo (o arrastrar con el mouse) para cambiar de curso.
+var drag = null, justSwiped = false;
+viewport.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, dx: 0, moved: false, id: e.pointerId }; });
+viewport.addEventListener('pointermove', function (e) {
+  if (!drag) return;
+  var dx = e.clientX - drag.x;
+  if (!drag.moved && Math.abs(dx) > 6) { drag.moved = true; track.classList.add('dragging'); try { viewport.setPointerCapture(drag.id); } catch (err) {} }
+  if (!drag.moved) return;
+  var atEdge = (dx > 0 && state.idx === 0) || (dx < 0 && state.idx === COURSES.length - 1);
+  drag.dx = atEdge ? dx / 3 : dx;
+  track.style.transform = 'translateX(' + (baseX() + drag.dx) + 'px)';
+});
+function endDrag() {
+  if (!drag) return;
+  var d = drag; drag = null;
+  track.classList.remove('dragging');
+  if (!d.moved) return;
+  justSwiped = true; setTimeout(function () { justSwiped = false; }, 50);
+  if (d.dx < -50) go(state.idx + 1);
+  else if (d.dx > 50) go(state.idx - 1);
+  else track.style.transform = 'translateX(' + baseX() + 'px)';
+}
+viewport.addEventListener('pointerup', endDrag);
+viewport.addEventListener('pointercancel', endDrag);
+
+track.addEventListener('click', function (e) {
+  var card = e.target.closest('.card');
+  if (!card || justSwiped) return;
+  go(Number(card.dataset.i));
+});
+document.querySelectorAll('.tab').forEach(function (t) {
+  t.addEventListener('click', function () { state.tab = t.dataset.tab; renderContent(); });
+});
+window.addEventListener('resize', renderCards);
+
+go(state.idx);
+</script>
+</body>
+</html>
