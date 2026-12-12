@@ -18,3 +18,14 @@ Para publicarlo con GitHub Pages: **Settings › Pages › Deploy from a branch 
 ## Editar cursos o notas
 
 Los datos están en el arreglo `COURSES` al inicio del `<script>` en `index.html`. Cada evaluación es `[código, nombre, porcentaje, nota]`; deja la nota como `''` si aún no se publica.
+
+## Instalar en el celular
+
+La página es una app instalable: abre a pantalla completa, sin la barra del navegador, y funciona sin internet.
+
+- **Android (Chrome):** abre el enlace de GitHub Pages › menú ⋮ › **Instalar app** (o **Agregar a pantalla principal**).
+- **iPhone (Safari):** abre el enlace › botón Compartir › **Agregar a inicio**.
+
+Cuando cambies archivos, sube el número de `CACHE` en `sw.js` (por ejemplo `mis-notas-v2`) para que los teléfonos descarguen la versión nueva.
+
+Los íconos están en `icons/`. Para cambiarlos, reemplaza esos PNG manteniendo nombres y tamaños.
