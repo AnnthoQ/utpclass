@@ -25,12 +25,12 @@
   .back { width: 44px; height: 44px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
   .header h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.2px; }
 
-  .viewport { overflow: hidden; padding: 4px 0 18px 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .viewport { overflow: hidden; overflow: clip; padding: 4px 0 18px 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
   .track { display: flex; align-items: center; gap: 22px; height: 80px; transition: transform 0.3s ease; }
   .track.dragging { transition: none; }
-  .card { flex: 0 0 var(--card-w, 308px); height: 66px; background: #FFFFFF; border: 0; border-radius: 6px; padding: 12px 10px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; cursor: pointer; transition: height 0.3s ease; }
+  .card { flex: 0 0 var(--card-w, 308px); width: var(--card-w, 308px); min-width: 0; max-width: var(--card-w, 308px); overflow: hidden; height: 66px; background: #FFFFFF; border: 0; border-radius: 6px; padding: 12px 10px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; cursor: pointer; transition: height 0.3s ease; }
   .card.active { height: 80px; }
-  .card-name { font-size: 15px; font-weight: 900; letter-spacing: -0.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+  .card-name { display: block; min-width: 0; font-size: 15px; font-weight: 900; letter-spacing: -0.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
   .card-row { display: flex; align-items: center; justify-content: space-between; width: 100%; padding-left: 4px; }
   .card-status { font-size: 14px; font-weight: 900; }
 
@@ -145,10 +145,12 @@ var state = { idx: 1, tab: 'progreso' };
 var viewport = document.getElementById('viewport');
 var track = document.getElementById('track');
 var content = document.getElementById('content');
-var GAP = 22, LEFT = 41;
+var GAP = 22;
 
-function cardWidth() { return Math.min(308, viewport.clientWidth - 82); }
-function baseX() { return LEFT - state.idx * (cardWidth() + GAP); }
+// La tarjeta activa ocupa ~79% del ancho y queda centrada, con las vecinas asomando a los lados.
+function viewWidth() { return viewport.getBoundingClientRect().width || window.innerWidth; }
+function cardWidth() { return Math.round(Math.min(360, viewWidth() * 0.79)); }
+function baseX() { var w = cardWidth(); return (viewWidth() - w) / 2 - state.idx * (w + GAP); }
 
 function renderCards() {
   track.style.setProperty('--card-w', cardWidth() + 'px');
@@ -231,6 +233,10 @@ document.querySelectorAll('.tab').forEach(function (t) {
   t.addEventListener('click', function () { state.tab = t.dataset.tab; renderContent(); });
 });
 window.addEventListener('resize', renderCards);
+// Evita que el navegador desplace el carrusel al enfocar una tarjeta (lo descentraba).
+viewport.addEventListener('scroll', function () { viewport.scrollLeft = 0; });
+window.addEventListener('load', renderCards);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(renderCards);
 
 go(state.idx);
 
